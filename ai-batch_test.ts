@@ -21,6 +21,7 @@ import {
   callAiBatch,
   indienBatch,
   meldAiVerbruik,
+  metSysteemDelen,
   ophalenBatch,
   ruimBatchesOp,
   schatUsd,
@@ -1308,4 +1309,23 @@ test("teller: mislukte DELETE telt als batch_wis_mislukt", async ({ zet }) => {
   const [r] = aiVerbruikWachtrij();
   assertEquals(r.batch_wis_mislukt, 1);
   assertEquals(r.batch_gewist, undefined);
+});
+
+Deno.test("metSysteemDelen: één system-bericht, vast, berichten-system, variabel", () => {
+  const uit = metSysteemDelen(
+    [{ role: "system", content: "S" }, { role: "user", content: "U" }],
+    { systemVariabel: "VAR" },
+  );
+  assertEquals(uit, [{ role: "system", content: "S\n\nVAR" }, {
+    role: "user",
+    content: "U",
+  }]);
+  const alle = metSysteemDelen(
+    [{ role: "system", content: "S" }, { role: "user", content: "U" }],
+    { systemVast: "VAST", systemVariabel: "VAR" },
+  );
+  assertEquals(alle[0], { role: "system", content: "VAST\n\nS\n\nVAR" });
+  assertEquals(alle.length, 2);
+  const zonder = [{ role: "system", content: "S" }];
+  assertEquals(metSysteemDelen(zonder, {}), zonder);
 });

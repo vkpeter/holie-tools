@@ -864,16 +864,31 @@ export function bouwAnthropicBody(opties: {
 }
 
 /**
- * Voor providers zonder cache: `systemVast` en `systemVariabel` samengevoegd als één
- * system-bericht vooraan. Zonder die opties blijven de berichten ongewijzigd.
+ * Voor providers zonder cache: één system-bericht vooraan, in dezelfde volgorde als de
+ * Anthropic-body: `systemVast`, dan de tekst-system-berichten uit `messages`, dan
+ * `systemVariabel`. Zonder die opties blijven de berichten ongewijzigd.
+ *
+ * Tot 0.48.1 kwam er een tweede system-bericht vóór de bestaande, met het variabele deel
+ * eerst. Gemini las daarvan enkel het laatste: Eendje gaf het vaste deel als system-bericht
+ * en de onderwerpenlijst als `systemVariabel`, en het model zag die lijst van 22 nov tot
+ * 1 dec 2026 niet.
  */
-function metSysteemDelen(
+export function metSysteemDelen(
   messages: unknown[],
   opties: { systemVast?: string; systemVariabel?: string },
 ): unknown[] {
-  const tekst = [opties.systemVast, opties.systemVariabel].filter((t) => !!t)
-    .join("\n\n");
-  return tekst ? [{ role: "system", content: tekst }, ...messages] : messages;
+  if (!opties.systemVast && !opties.systemVariabel) return messages;
+  const isTekstSysteem = (m: unknown) =>
+    !!m && typeof m === "object" &&
+    (m as { role?: unknown }).role === "system" &&
+    typeof (m as { content?: unknown }).content === "string";
+  const systeem = messages.filter(isTekstSysteem).map((m) =>
+    (m as { content: string }).content
+  );
+  const rest = messages.filter((m) => !isTekstSysteem(m));
+  const tekst = [opties.systemVast, ...systeem, opties.systemVariabel]
+    .filter((t) => !!t).join("\n\n");
+  return tekst ? [{ role: "system", content: tekst }, ...rest] : rest;
 }
 
 /** Een Messages API-antwoord in de vorm die `callAi` verder verwerkt. */

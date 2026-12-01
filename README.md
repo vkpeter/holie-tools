@@ -930,6 +930,14 @@ Regels die erbij horen:
   Twee gelijktijdige runs krijgen nooit dezelfde ontvanger.
 - Titels en andere tekst in de mail altijd door `escapeHtml` (`./html`).
 
+## Nieuw in 0.48.1 (ai): systeemdelen in één bericht
+
+- Voor de providers in OpenAI-vorm (Gemini, Lovable, DeepSeek, Meta) voegt
+  `callAi` `systemVast`, de system-berichten uit `messages` en `systemVariabel`
+  samen tot één system-bericht, in die volgorde. Tot 0.48.1 kwam het variabele
+  deel als apart bericht vóór het bestaande, en Gemini las enkel het laatste.
+- Anthropic was niet geraakt: daar stond de volgorde al zo.
+
 ## Nieuw in 0.47.2 (ai): bediend model en cachehits van alle providers
 
 0.47.0 en 0.47.1 zijn nooit gepubliceerd (fmt en lint faalden in CI).
