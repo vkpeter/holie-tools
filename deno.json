@@ -1,6 +1,6 @@
 {
   "name": "@holie/tools",
-  "version": "0.48.1",
+  "version": "0.49.0",
   "license": "MIT",
   "exports": {
     "./ai": "./ai.ts",
@@ -68,6 +68,7 @@
       "beleid/python/holie_ai_beleid.py",
       "beleid/python/holie_ai.py",
       "kaart/python/holie_kaart.py",
+      "jacht/python/holie_jacht.py",
       "README.md",
       "LICENSE"
     ]
@@ -86,7 +87,7 @@
   },
   "exclude": [],
   "fmt": { "exclude": ["beleid/python/verwachting.json"] },
-  "lint": { "exclude": ["beleid/python/", "kaart/python/"] },
+  "lint": { "exclude": ["beleid/python/", "kaart/python/", "jacht/python/"] },
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "react",

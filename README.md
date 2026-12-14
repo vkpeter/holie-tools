@@ -4,6 +4,9 @@ Twee kleine hulpmodules zonder dependencies, met een eigen ingang per onderdeel:
 `@holie/tools/ai` (providerketen voor chat-completions) en `@holie/tools/talen`
 (welke talen een site kent, aanbiedt en actief gebruikt).
 
+Sinds 0.49.0 ook `jacht/python/holie_jacht.py`: de gedeelde jachtmotor (Python)
+voor Platenjacht en Hardwarejacht, zie [jacht](#jacht-python-gedeelde-jachtmotor-0490).
+
 Sinds 0.43.0 ook `./credit` (0.42.x had een eerdere versie): de Holie-credit in
 de voet van een site, één bron voor de teksten (zie
 [credit](#credit-holie-credit-in-de-voet-0430)).
@@ -177,6 +180,27 @@ if (urls) {
   body, zodat het niet in een log belandt.
 - `wacht`, `maxPogingen` en `pauzeMs` zijn instelbaar; tests geven een `wacht`
   die meteen terugkomt.
+
+## jacht (Python): gedeelde jachtmotor (0.49.0)
+
+`jacht/python/holie_jacht.py` haalt zoekertjes op en volgt ze op, zonder te weten
+welk product gezocht wordt: Hardwarejacht (14 dec 2026) gebruikt het eerst,
+Platenjacht en later Domus volgen. Standaardbibliotheek plus `curl_cffi` als die
+er is. Op de VPS uit `/opt/holie/lib/python` (holie-skills
+`jobs/holie_ai_py.py`), lokaal uit `~/Apps/holie-tools/jacht/python`.
+
+- ophalen: `haal` (budget, proxy per host via `PROXY`/`PROXY_HOSTS`, stopt na
+  2 weigeringen per host), cookies uit `COOKIE_MAP` (`haal_met_cookies`);
+- bronnen, elk een lijst `zoekertje`-dicts (bron, bron_id, titel, url, prijs,
+  prijstype, plaats, land, lat, lon, beschrijving): `marktplaats` (ook
+  2dehands), `kleinanzeigen`, `leboncoin`, `ebay`, en `shopify_producten` voor
+  een referentieprijs;
+- `km`, `geocode` (Nominatim, met cache);
+- `Geheugen` (SQLite: gezien, gemeld, prijsverloop, toestand,
+  `bron_uitkomst` = één melding na N mislukte runs);
+- `verstuur_resend`.
+
+Tests: `python -m unittest discover -s jacht/python -p "test_holie_jacht.py"`.
 
 ## kaart (Python): gedeelde kaartmotor (0.45.0)
 
