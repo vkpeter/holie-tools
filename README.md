@@ -194,7 +194,8 @@ als die er is. Op de VPS uit `/opt/holie/lib/python` (holie-skills
   weigeringen per host), cookies uit `COOKIE_MAP` (`haal_met_cookies`);
 - bronnen, elk een lijst `zoekertje`-dicts (bron, bron_id, titel, url, prijs,
   prijstype, plaats, land, lat, lon, beschrijving): `marktplaats` (ook
-  2dehands), `kleinanzeigen`, `leboncoin`, `ebay`, en `shopify_producten` voor
+  2dehands), `kleinanzeigen`, `leboncoin`, `ebay`, `tweakers` (0.50.0: Vraag &
+  Aanbod, cookie `authId` van de DPG-privacypoort), en `shopify_producten` voor
   een referentieprijs;
 - `km`, `geocode` (Nominatim, met cache);
 - `Geheugen` (SQLite: gezien, gemeld, prijsverloop, toestand, `bron_uitkomst` =

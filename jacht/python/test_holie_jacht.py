@@ -63,6 +63,18 @@ class Bronnen(unittest.TestCase):
         z = hj.lees_kleinanzeigen(tekst)[0]
         self.assertEqual((z["bron_id"], z["prijs"], z["prijstype"], z["plaats"]), ("42", 2400.0, "VB", "10115 Mitte"))
 
+    def test_tweakers(self):
+        tekst = ('<table class="listing valisting useVisitedState"><tr>\n<td class="pwimage large"><a></a></td><td>'
+                 '<p class="title ellipsis"><a href="https://tweakers.net/aanbod/4266776/evo-x2.html" title="x">GMKtec '
+                 'EVO-X2 128GB</a></p><p class="lead"><span class="date">29 nov</span> - Zo goed als nieuw</p></td>'
+                 '<td class="location city"><p class="ellipsis">Brasschaat</p><p class="subtitle">38 km</p></td>'
+                 '<td class="vaprice"><p><a href="x">€ 2.650,-</a></p></td></tr></table>')
+        z = hj.lees_tweakers(tekst)[0]
+        self.assertEqual((z["bron_id"], z["prijs"], z["plaats"], z["km_tweakers"], z["beschrijving"]),
+                         ("4266776", 2650.0, "Brasschaat", 38.0, "Zo goed als nieuw"))
+        with self.assertRaises(hj.BronFout):
+            hj.lees_tweakers("<html><title>DPG Media Privacy Gate</title></html>")
+
     def test_proxy_voor(self):
         os.environ.update(PROXY="http://127.0.0.1:1080", PROXY_HOSTS="ebay.de,leboncoin.fr")
         try:

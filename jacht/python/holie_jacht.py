@@ -9,7 +9,7 @@ Onderdelen:
   `lees_cookies` / `bewaar_cookies` / `haal_met_cookies` (exports in Netscape-formaat in COOKIE_MAP);
 - tekst: `norm`, `woorden_erin`, `plat`, `getal`;
 - bronnen, elk met een lijst zoekertjes als dict (zie `zoekertje`), zonder productfilter:
-  `marktplaats` (ook 2dehands), `kleinanzeigen`, `leboncoin`, `ebay`, `shopify_producten`;
+  `marktplaats` (ook 2dehands), `kleinanzeigen`, `leboncoin`, `ebay`, `tweakers`, `shopify_producten`;
 - afstand: `km` (hemelsbreed), `geocode` (Nominatim, met cache);
 - geheugen: `Geheugen` (SQLite: zoekertjes, prijsverloop, toestand, bronstoringen);
 - melding: `verstuur_resend`.
@@ -412,6 +412,46 @@ def ebay(zoekterm: str, domein: str = "www.ebay.de", rubriek: str = "", *, enkel
     return lees_ebay(haal_met_cookies(domein, domein, url, verplicht=False), domein)
 
 
+_RE_TW_RIJ = re.compile(r"<tr>\s*<td class=\"pwimage[^\"]*\">(.*?)</tr>", re.S)
+_RE_TW_TITEL = re.compile(r'<p class="title[^"]*">\s*<a href="(https://tweakers\.net/aanbod/(\d+)/[^"]*)"[^>]*>(.*?)</a>', re.S)
+_RE_TW_LEAD = re.compile(r'<p class="lead">(.*?)</p>', re.S)
+_RE_TW_STAD = re.compile(r'<td class="location city">\s*<p class="ellipsis">(.*?)</p>(?:<p class="subtitle">(.*?)</p>)?', re.S)
+_RE_TW_PRIJS = re.compile(r'<td class="vaprice">(.*?)</td>', re.S)
+
+
+def lees_tweakers(tekst: str) -> list[dict]:
+    """De advertenties van een zoekpagina van Tweakers Vraag & Aanbod. Zonder de toestemmingscookie (`authId` van
+    de DPG-privacypoort) toont Tweakers de poort: BronFout."""
+    if "Privacy Gate" in (tekst or "")[:9000]:
+        raise BronFout("tweakers: privacypoort van DPG, cookie authId vervallen (opnieuw exporteren uit Brave)")
+    if 'class="listing valisting' not in tekst:
+        if "Geen advertenties gevonden" in tekst or "geen resultaten" in tekst.lower():
+            return []
+        raise BronFout("tweakers: geen advertentielijst op de pagina (structuur gewijzigd?)")
+    uit = []
+    for rij in _RE_TW_RIJ.findall(tekst):
+        mt = _RE_TW_TITEL.search(rij)
+        if not mt:
+            continue
+        ml, ms, mp = _RE_TW_LEAD.search(rij), _RE_TW_STAD.search(rij), _RE_TW_PRIJS.search(rij)
+        lead = tekst_uit_html(ml.group(1)) if ml else ""
+        prijstekst = tekst_uit_html(mp.group(1)) if mp else ""
+        prijs = getal(prijstekst, True)
+        km_tekst = tekst_uit_html(ms.group(2)) if ms and ms.group(2) else ""
+        uit.append(zoekertje("tweakers", mt.group(2), tekst_uit_html(mt.group(3)), mt.group(1), prijs=prijs,
+                             prijstype="" if prijs is not None else prijstekst,
+                             plaats=tekst_uit_html(ms.group(1)) if ms else "", land="NL/BE",
+                             beschrijving=re.sub(r"^\d{1,2} \w+ - ", "", lead),
+                             km_tweakers=getal(km_tekst, True) if km_tekst else None))
+    return uit
+
+
+def tweakers(zoekterm: str) -> list[dict]:
+    """Tweakers Vraag & Aanbod (NL en BE). Vraagt de cookie `authId` uit COOKIE_MAP/tweakers.net_cookies.txt."""
+    url = f"https://tweakers.net/aanbod/zoeken/?keyword={urllib.parse.quote_plus(zoekterm)}"
+    return lees_tweakers(haal_met_cookies("tweakers", "tweakers.net", url))
+
+
 def shopify_producten(winkel: str) -> list[dict]:
     """Alle producten van een Shopify-winkel (products.json, publiek): [{handle, titel, varianten:[{titel, prijs,
     beschikbaar}]}]. Voor een referentieprijs (bv. de.gmktec.com)."""
@@ -450,6 +490,7 @@ def geocode(plaats: str, land: str = "", cache: dict | None = None) -> tuple[flo
     sleutel = f"{norm(plaats)}|{land.upper()}"
     if not norm(plaats):
         return None
+    # land mag een lijst zijn: "nl,be" (Tweakers zegt niet in welk land de plaats ligt)
     if cache is not None and sleutel in cache:
         return cache[sleutel]
     q = {"q": plaats, "format": "json", "limit": "1"}
