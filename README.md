@@ -812,14 +812,14 @@ Python.
 De teller opent een nieuwe regel zodra een regel de grens van de Worker (10.000
 aanroepen of USD 50) zou halen, zodat een grote batch de POST niet laat falen.
 
-## Nieuw in 0.51.0 (ai), Python py-1.5.0: DeepSeek bij Scaleway als laatste terugval
+## Nieuw in 0.51.1 (ai), Python py-1.5.1: DeepSeek bij Scaleway als laatste terugval
 
 `callAi` en `holie_ai.call_ai` kennen `scaleway` (Generative APIs, Parijs,
 OpenAI-vorm) als laatste schakel voor `tekst` en `tools`: sleutel
-`HOLIE_SCW_SECRET_KEY`, standaardmodel `deepseek-v4-flash-0731`, optie
+`HOLIE_SCW_SECRET_KEY`, standaardmodel `deepseek-v4.1-flash-1214`, optie
 `scalewayModel` / `scaleway_model`. Bedoeld voor als het tegoed bij DeepSeek
-zelf op is. Beeld-in is niet nagemeten en blijft uitgesloten. Tarief 0,40 en
-0,80 EUR per miljoen tokens (afgelezen 22-12-2026). Beleid: voor gegevens
+zelf op is. Beeld-in is niet nagemeten en blijft uitgesloten. Tarief 0,60 en
+1,80 EUR per miljoen tokens (afgelezen 22-12-2026). Beleid: voor gegevens
 `persoon` enkel in de projecten waar DeepSeek zelf al mag. Oudere pakketversies
 slaan de provider over (getoetst: 0.24.0 tot 0.47.2).
 
