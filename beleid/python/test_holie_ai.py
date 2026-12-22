@@ -330,7 +330,7 @@ def test_scaleway_is_laatste_voor_tekst_en_tools_niet_voor_beeld():
             uit = holie_ai.call_ai(MSG, project="x", label="t", gegevens="publiek", type=type_, env=ALLE,
                                    beleid=BELEID_V18, http=http)
             assert type_ != "beeld-in" and uit["provider"] == "scaleway" and uit["terugval"]
-            assert oproepen[-1] == (holie_ai.SCALEWAY_URL, "Bearer scw-test-12345678", "deepseek-v4-flash-0731")
+            assert oproepen[-1] == (holie_ai.SCALEWAY_URL, "Bearer scw-test-12345678", "deepseek-v4.1-flash-1214")
         except holie_ai.AiOnbeschikbaar:
             assert type_ == "beeld-in" and holie_ai.SCALEWAY_URL not in [o[0] for o in oproepen]
 

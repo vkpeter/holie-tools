@@ -44,7 +44,7 @@ STANDAARD_MODELLEN = {
     "gemini": "gemini-3.5-flash-lite",
     "lovable": "google/gemini-3-flash-preview",
     "meta": "muse-spark-1.3",
-    "scaleway": "deepseek-v4-flash-0731",
+    "scaleway": "deepseek-v4.1-flash-1214",
 }
 SLEUTELS = {"anthropic": "ANTHROPIC_API_KEY", "deepseek": "DEEPSEEK_API_KEY",
             "gemini": "GEMINI_API_KEY", "lovable": "LOVABLE_API_KEY",

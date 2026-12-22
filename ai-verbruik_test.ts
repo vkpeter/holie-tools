@@ -676,7 +676,7 @@ test(
       const laatste = oproepen.at(-1)!;
       assertEquals(laatste.url, SCW_CHAT);
       const body = JSON.parse(laatste.body!);
-      assertEquals(body.model, "deepseek-v4-flash-0731");
+      assertEquals(body.model, "deepseek-v4.1-flash-1214");
       assertEquals("tools" in body, "tools" in extra);
       assert(!("thinking" in body));
     }

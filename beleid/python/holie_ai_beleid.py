@@ -38,7 +38,7 @@ from typing import Callable, Iterable
 
 BELEID_URL = "https://beleid.holie.be/ai-beleid.json"
 BELEID_PUBLIEKE_SLEUTEL = "Z9tJme2ghnbvQNMQzO5IUM6Ivo20uBqTCa9TWAzOW7o="
-PAKKET_VERSIE = "py-1.5.0"
+PAKKET_VERSIE = "py-1.5.1"
 VERS_S = 5 * 60
 MAX_S = 24 * 60 * 60
 
@@ -416,6 +416,7 @@ VERBRUIK_URL = "https://beleid.holie.be/verbruik"
 # dat hier niet staat, telt als 0: liever een zichtbaar gat dan een verzonnen bedrag.
 TARIEVEN = {
     "deepseek-v4-flash": (0.27 / 1_000_000, 1.10 / 1_000_000),
+    "deepseek-v4.1-flash-1214": (0.60 / 1_000_000, 1.80 / 1_000_000),  # Scaleway, in euro (22 dec 2026)
     "deepseek-v4-flash-0731": (0.40 / 1_000_000, 0.80 / 1_000_000),  # Scaleway, in euro (22 dec 2026)
     "deepseek-chat": (0.27 / 1_000_000, 1.10 / 1_000_000),
     "claude-haiku-5-5": (0.10 / 1_000_000, 0.50 / 1_000_000),

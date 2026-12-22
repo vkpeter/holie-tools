@@ -57,7 +57,7 @@ export {
 export type { BeleidEnvelop } from "./beleid.ts";
 
 /** Deze pakketversie; gaat mee bij het ophalen zodat Tickbook ziet wie welke versie draait. */
-export const PAKKET_VERSIE = "0.51.0";
+export const PAKKET_VERSIE = "0.51.1";
 
 /**
  * `meta` doet beeld-uit (`genereerBeeld`, endpoint `ENDPOINT.meta`) en sinds 0.33.0 ook gewone
@@ -107,9 +107,10 @@ export const STANDAARD_MODELLEN = {
   /**
    * DeepSeek bij Scaleway (Parijs, OpenAI-vorm), laatste schakel (Peter, 22-12-2026) voor als het
    * tegoed bij DeepSeek zelf op is. Gemeten: tekst en tools HTTP 200 in 0,7 s, denkwerk apart in
-   * `reasoning_content`. `deepseek-v4.1-flash-1214` werkt ook, maar kost ruim het dubbele.
+   * `reasoning_content`. V4.1 en niet V4 (`deepseek-v4-flash-0731`, half zo duur): van 32 Nederlandse
+   * proefmails had V4 er 2 met Engels of kapotte JSON, V4.1 geen.
    */
-  scaleway: "deepseek-v4-flash-0731",
+  scaleway: "deepseek-v4.1-flash-1214",
   deepseekBeeld: "deepseek-v4-flash-vision-exp",
   /**
    * Claude Haiku 5.5 op Anthropic's eigen Messages API, sinds 0.15.0 de
@@ -3199,8 +3200,12 @@ export const TARIEVEN: Record<string, { input: number; output: number }> = {
   "google/gemini-2.5-flash": { input: 0.0000003, output: 0.0000025 },
   // DeepSeek, cache miss.
   "deepseek-flash": { input: 0.27 / 1_000_000, output: 1.10 / 1_000_000 },
-  // DeepSeek op Scaleway: 0,40 en 0,80 EUR per miljoen, afgelezen op scaleway.com/en/pricing
+  // DeepSeek op Scaleway in EUR (V4.1: 0,60 en 1,80; V4: 0,40 en 0,80 per miljoen), afgelezen op scaleway.com/en/pricing
   // op 22-12-2026. In euro, hier als dollar geteld: de teller zit dus iets te laag.
+  "deepseek-v4.1-flash-1214": {
+    input: 0.60 / 1_000_000,
+    output: 1.80 / 1_000_000,
+  },
   "deepseek-v4-flash-0731": {
     input: 0.40 / 1_000_000,
     output: 0.80 / 1_000_000,
