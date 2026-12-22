@@ -37,6 +37,7 @@ const alle = {
   lovable: "t-l",
   meta: "t-m",
 };
+const SCW_CHAT = "https://api.scaleway.ai/v1/chat/completions";
 const vraag = [{ role: "user", content: "hoi" }];
 const NEP = "https://verbruik.test/verbruik";
 
@@ -641,3 +642,48 @@ Deno.test("cacheTokens: hits van DeepSeek, OpenAI-vorm en Gemini", () => {
   assertEquals(g.model, "gemini-3.5-flash-lite-07-2026");
   assertEquals(cacheTokens(g.usage).lees, 512);
 });
+
+test(
+  "scaleway: laatste schakel voor tekst en tools, niet voor beeld-in",
+  async (oproepen, zet) => {
+    const ok = () =>
+      new Response(
+        JSON.stringify({
+          choices: [{
+            message: { content: "uit Parijs", reasoning_content: "denkwerk" },
+            finish_reason: "stop",
+          }],
+          usage: { prompt_tokens: 1_000_000, completion_tokens: 0 },
+        }),
+        { status: 200 },
+      );
+    zet((url) => url === SCW_CHAT ? ok() : new Response("{}", { status: 529 }));
+    const sleutels = { ...alle, scaleway: "t-s" };
+    const tools = [{
+      type: "function",
+      function: { name: "f", parameters: { type: "object" } },
+    }];
+    for (const extra of [{}, { tools }]) {
+      oproepen.length = 0;
+      const a = await callAi(vraag, {
+        label: "t",
+        sleutels,
+        pogingen: 1,
+        ...extra,
+      });
+      assertEquals(a.provider, "scaleway");
+      assertEquals(a.content, "uit Parijs");
+      const laatste = oproepen.at(-1)!;
+      assertEquals(laatste.url, SCW_CHAT);
+      const body = JSON.parse(laatste.body!);
+      assertEquals(body.model, "deepseek-v4-flash-0731");
+      assertEquals("tools" in body, "tools" in extra);
+      assert(!("thinking" in body));
+    }
+    oproepen.length = 0;
+    await callAi(vraag, { label: "t", sleutels, pogingen: 1, beeld: true })
+      .catch(() => {});
+    assert(oproepen.length > 0);
+    assert(!oproepen.some((o) => o.url === SCW_CHAT));
+  },
+);

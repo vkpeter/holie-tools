@@ -448,6 +448,7 @@ Deno.test("startbeleid: Claude vooraan voor tekst, tot het einde van de voorrang
     "lovable",
     "deepseek",
     "meta",
+    "scaleway",
   ]);
 });
 
@@ -562,4 +563,20 @@ Deno.test("publiekBeleid: geen interne velden, wie enkel bij uit, rest ongemoeid
       kiesProviders(b, { type, project: "podcast", nu }).volgorde,
     );
   }
+});
+
+Deno.test("scaleway: laatste terugval, voor persoon enkel waar DeepSeek ook mag", () => {
+  const kies = (
+    project: string,
+    type: "tekst" | "tools",
+    gegevens: "persoon" | "publiek" | "gezondheid",
+  ) => kiesProviders(AI_BELEID, { type, project, gegevens, nu: NU }).volgorde;
+  assertEquals(
+    kies("billara-klantmail", "tekst", "persoon").at(-1),
+    "scaleway",
+  );
+  assertEquals(kies("eendje", "tools", "publiek").at(-1), "scaleway");
+  assert(!kies("billara", "tekst", "persoon").includes("scaleway"));
+  assert(!kies("roundbook", "tekst", "persoon").includes("scaleway"));
+  assert(!kies("foodie", "tekst", "gezondheid").includes("scaleway"));
 });

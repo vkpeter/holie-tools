@@ -1,4 +1,5 @@
-"""Eén AI-aanroep voor Python-code, met terugval volgens het AI-beleid (nu Claude, Gemini, Lovable, DeepSeek, Meta).
+"""Eén AI-aanroep voor Python-code, met terugval volgens het AI-beleid (nu Claude, Gemini, Lovable, DeepSeek, Meta,
+en DeepSeek bij Scaleway als laatste).
 
 Python-tegenhanger van `callAi` in @holie/tools. Enkel de standaardbibliotheek, naast
 `holie_ai_beleid` (zelfde map). Op de VPS: /opt/holie/lib/python (PYTHONPATH); lokaal:
@@ -12,7 +13,7 @@ PYTHONPATH naar holie-tools/beleid/python.
 De volgorde komt uit het AI-beleid (`kies_providers`, standaard de basisvolgorde van het type);
 een provider zonder sleutel of die deze client niet kent valt weg, DeepSeek en Meta blijven eruit
 waar het beleid dat voor de gegevens eist (bv. "persoon"). Meta (Muse) doet enkel type "tekst"
-(py-1.3.0, zoals `callAi` sinds 0.33.0).
+(py-1.3.0, zoals `callAi` sinds 0.33.0). Scaleway (py-1.5.0, `callAi` 0.51.0) doet tekst en tools.
 Prompt caching voor Claude (py-1.4.0, zelfde semantiek als `cacheTtl`, `systemVast`, `systemVariabel`
 en `cacheModus` in `callAi`): `cache_ttl` ("5m" standaard, "1h", of False), `system_vast`,
 `system_variabel` en `cache_modus="auto"`. De cache-tokens gaan mee naar de centrale teller.
@@ -43,19 +44,22 @@ STANDAARD_MODELLEN = {
     "gemini": "gemini-3.5-flash-lite",
     "lovable": "google/gemini-3-flash-preview",
     "meta": "muse-spark-1.3",
+    "scaleway": "deepseek-v4-flash-0731",
 }
 SLEUTELS = {"anthropic": "ANTHROPIC_API_KEY", "deepseek": "DEEPSEEK_API_KEY",
             "gemini": "GEMINI_API_KEY", "lovable": "LOVABLE_API_KEY",
-            "meta": "META_MODEL_API_KEY"}
+            "meta": "META_MODEL_API_KEY", "scaleway": "HOLIE_SCW_SECRET_KEY"}
 ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
 ANTHROPIC_VERSIE = "2023-06-01"
 DEEPSEEK_URL = "https://api.deepseek.com/v1/chat/completions"
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 LOVABLE_URL = "https://ai.gateway.lovable.dev/v1/chat/completions"
 META_URL = "https://api.meta.ai/v1/chat/completions"  # Muse, OpenAI-vorm (zelfde als META_CHAT_ENDPOINT)
-URLS = {"deepseek": DEEPSEEK_URL, "gemini": GEMINI_URL, "lovable": LOVABLE_URL, "meta": META_URL}
-# Tools en beeld-in zijn voor Meta niet nagemeten: enkel tekst.
-ENKEL_TEKST = {"meta"}
+SCALEWAY_URL = "https://api.scaleway.ai/v1/chat/completions"  # DeepSeek in Parijs, OpenAI-vorm
+URLS = {"deepseek": DEEPSEEK_URL, "gemini": GEMINI_URL, "lovable": LOVABLE_URL, "meta": META_URL,
+        "scaleway": SCALEWAY_URL}
+# Wat niet nagemeten is: Meta enkel tekst, Scaleway tekst en tools.
+ENKEL_TYPES = {"meta": {"tekst"}, "scaleway": {"tekst", "tools"}}
 
 HttpFn = Callable[[str, dict, bytes, float], "tuple[int, str]"]
 
@@ -193,7 +197,8 @@ def call_ai(messages: list[dict], *, project: str, label: str, gegevens: str | N
             max_tokens: int = 2048, temperature: float | None = None, timeout: float = 120,
             anthropic_model: str | None = None, deepseek_model: str | None = None,
             gemini_model: str | None = None, lovable_model: str | None = None,
-            meta_model: str | None = None, cache_ttl: str | bool = "5m",
+            meta_model: str | None = None, scaleway_model: str | None = None,
+            cache_ttl: str | bool = "5m",
             system_vast: str | None = None, system_variabel: str | None = None,
             cache_modus: str = "vast", env: dict | None = None,
             beleid: dict | None = None, http: HttpFn | None = None) -> dict:
@@ -206,7 +211,8 @@ def call_ai(messages: list[dict], *, project: str, label: str, gegevens: str | N
                 "deepseek": deepseek_model or STANDAARD_MODELLEN["deepseek"],
                 "gemini": gemini_model or STANDAARD_MODELLEN["gemini"],
                 "lovable": lovable_model or STANDAARD_MODELLEN["lovable"],
-                "meta": meta_model or STANDAARD_MODELLEN["meta"]}
+                "meta": meta_model or STANDAARD_MODELLEN["meta"],
+                "scaleway": scaleway_model or STANDAARD_MODELLEN["scaleway"]}
 
     def sleutel_van(p: str) -> str:
         return (env.get(SLEUTELS.get(p, "")) or "").strip()
@@ -219,7 +225,7 @@ def call_ai(messages: list[dict], *, project: str, label: str, gegevens: str | N
     uitslag = beleid_mod.kies_providers(
         beleid, type=type, project=project, gegevens=gegevens, volgorde=kandidaten,
         heeft_sleutel=lambda p: (p in SLEUTELS and bool(sleutel_van(p))
-                               and (type == "tekst" or p not in ENKEL_TEKST)))
+                               and type in ENKEL_TYPES.get(p, {type})))
     for w in uitslag["waarschuwingen"]:
         logger.warning("[ai:%s] beleid: %s", label, w)
     for stap in uitslag["stappen"]:

@@ -8,13 +8,15 @@
       "gemini",
       "lovable",
       "deepseek",
-      "meta"
+      "meta",
+      "scaleway"
     ],
     "tools": [
       "anthropic",
       "gemini",
       "lovable",
-      "deepseek"
+      "deepseek",
+      "scaleway"
     ],
     "audio-in": [
       "gemini",
@@ -335,6 +337,21 @@
       "tier": "laatste terugval buiten de keten: podcast-worker --asr-backend lokaal op de laptop, met de hand",
       "capaciteiten": [
         "audio-in"
+      ]
+    },
+    "scaleway": {
+      "naam": "DeepSeek bij Scaleway (Parijs)",
+      "tier": "betalend per token op Peters Scaleway-account",
+      "aanroepbaar": true,
+      "dataprofiel": {
+        "regio": "EU (Parijs)",
+        "dpa": "onbekend",
+        "training": "onbekend",
+        "bron": "niet nagemeten; prijs en modellen gemeten 22 dec 2026"
+      },
+      "capaciteiten": [
+        "tekst",
+        "tools"
       ]
     }
   },
@@ -676,6 +693,69 @@
       "gegevens": "prive-peter",
       "status": "onderbouwd",
       "reden": "lokaal, niets verlaat de laptop"
+    },
+    {
+      "provider": "scaleway",
+      "gegevens": "publiek",
+      "status": "onderbouwd",
+      "reden": "openbare tekst",
+      "wie": "Peter",
+      "datum": "2026-12-22"
+    },
+    {
+      "provider": "scaleway",
+      "gegevens": "prive-peter",
+      "status": "onderbouwd",
+      "reden": "Peters eigen gegevens, eigen keuze",
+      "wie": "Peter",
+      "datum": "2026-12-22"
+    },
+    {
+      "provider": "scaleway",
+      "gegevens": "persoon",
+      "status": "uitgesloten",
+      "reden": "niet beslist; enkel per project, waar DeepSeek zelf ook al mag",
+      "wie": "Peter",
+      "datum": "2026-12-22"
+    },
+    {
+      "provider": "scaleway",
+      "gegevens": "gezondheid",
+      "status": "uitgesloten",
+      "reden": "niet beslist",
+      "wie": "Peter",
+      "datum": "2026-12-22"
+    },
+    {
+      "provider": "scaleway",
+      "gegevens": "persoon",
+      "status": "testfase",
+      "reden": "Peter, 22 dec 2026: DeepSeek bij Scaleway als laatste terugval. Enkel waar DeepSeek zelf al toegelaten is; de verwerking blijft in de EU.",
+      "wie": "Peter",
+      "datum": "2026-12-22",
+      "project": "shintaka"
+    },
+    {
+      "provider": "scaleway",
+      "gegevens": "persoon",
+      "status": "testfase",
+      "reden": "Peter, 22 dec 2026: DeepSeek bij Scaleway als laatste terugval. Enkel waar DeepSeek zelf al toegelaten is; de verwerking blijft in de EU.",
+      "wie": "Peter",
+      "datum": "2026-12-22",
+      "project": "billara-klantmail",
+      "geldig_tot": "2027-05-01",
+      "toestemming_vereist": false
+    },
+    {
+      "provider": "scaleway",
+      "gegevens": "persoon",
+      "status": "testfase",
+      "reden": "Peter, 22 dec 2026: DeepSeek bij Scaleway als laatste terugval. Enkel waar DeepSeek zelf al toegelaten is; de verwerking blijft in de EU.",
+      "wie": "Peter",
+      "datum": "2026-12-22",
+      "project": "billara-telefoon",
+      "geldig_tot": "2027-05-01",
+      "toestemming_vereist": false
     }
   ],
   "standaard_gegevens": "persoon"

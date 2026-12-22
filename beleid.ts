@@ -602,6 +602,10 @@ export const NOODBELEID: AiBeleid = (() => {
       capaciteiten: ["tekst", "tools", "beeld-in", "audio-in", "beeld-uit"],
     },
     meta: { naam: "Meta (Muse)", capaciteiten: ["tekst", "beeld-uit"] },
+    scaleway: {
+      naam: "DeepSeek bij Scaleway (Parijs)",
+      capaciteiten: ["tekst", "tools"],
+    },
   };
   const toelatingen: Toelating[] = [];
   for (const p of Object.keys(providers)) {
@@ -623,8 +627,8 @@ export const NOODBELEID: AiBeleid = (() => {
     uitgegeven: "2026-11-01T00:00:00Z",
     providers,
     basis: {
-      tekst: ["anthropic", "gemini", "lovable", "deepseek", "meta"],
-      tools: ["anthropic", "deepseek", "gemini", "lovable"],
+      tekst: ["anthropic", "gemini", "lovable", "deepseek", "meta", "scaleway"],
+      tools: ["anthropic", "deepseek", "gemini", "lovable", "scaleway"],
       "beeld-in": ["anthropic", "deepseek", "gemini", "lovable"],
       "audio-in": ["gemini", "lovable"],
       "beeld-uit": ["meta", "lovable"],

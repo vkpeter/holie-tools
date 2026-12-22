@@ -57,19 +57,23 @@ export {
 export type { BeleidEnvelop } from "./beleid.ts";
 
 /** Deze pakketversie; gaat mee bij het ophalen zodat Tickbook ziet wie welke versie draait. */
-export const PAKKET_VERSIE = "0.47.2";
+export const PAKKET_VERSIE = "0.51.0";
 
 /**
  * `meta` doet beeld-uit (`genereerBeeld`, endpoint `ENDPOINT.meta`) en sinds 0.33.0 ook gewone
  * tekst in `callAi` (OpenAI-vorm op `META_CHAT_ENDPOINT`, Muse). Tools en beeld-in zijn voor
  * meta NIET nagemeten en zijn uitgesloten; ook `transcribeerAudio` kan hij niet.
+ *
+ * `scaleway` (sinds 0.51.0) is DeepSeek op de Generative APIs van Scaleway (Parijs), de laatste
+ * schakel voor tekst en tools. Beeld-in is er niet nagemeten en is uitgesloten.
  */
 export type AiProvider =
   | "gemini"
   | "lovable"
   | "deepseek"
   | "anthropic"
-  | "meta";
+  | "meta"
+  | "scaleway";
 
 export const STANDAARD_MODELLEN = {
   /**
@@ -100,6 +104,12 @@ export const STANDAARD_MODELLEN = {
    * en beeld-in zijn NIET nagemeten.
    */
   meta: "muse-spark-1.3",
+  /**
+   * DeepSeek bij Scaleway (Parijs, OpenAI-vorm), laatste schakel (Peter, 22-12-2026) voor als het
+   * tegoed bij DeepSeek zelf op is. Gemeten: tekst en tools HTTP 200 in 0,7 s, denkwerk apart in
+   * `reasoning_content`. `deepseek-v4.1-flash-1214` werkt ook, maar kost ruim het dubbele.
+   */
+  scaleway: "deepseek-v4-flash-0731",
   deepseekBeeld: "deepseek-v4-flash-vision-exp",
   /**
    * Claude Haiku 5.5 op Anthropic's eigen Messages API, sinds 0.15.0 de
@@ -443,6 +453,7 @@ const ENDPOINT: Record<AiProvider, string> = {
   anthropic: "https://api.anthropic.com/v1/messages",
   /** Beeldgeneratie, GEEN chat-completions. Enkel voor `genereerBeeld`. Tekst: `META_CHAT_ENDPOINT`. */
   meta: "https://api.meta.ai/v1/images/generations",
+  scaleway: "https://api.scaleway.ai/v1/chat/completions",
 };
 
 /** Meta Muse als chatprovider (OpenAI-vorm); nagemeten 9-11-2026 op de VPS (400 bij lege messages). */
@@ -454,6 +465,7 @@ const SLEUTEL_VAR: Record<AiProvider, string> = {
   deepseek: "DEEPSEEK_API_KEY",
   anthropic: "ANTHROPIC_API_KEY",
   meta: "META_MODEL_API_KEY",
+  scaleway: "HOLIE_SCW_SECRET_KEY",
 };
 
 /** Tokenverbruik zoals de provider het teruggeeft. */
@@ -543,6 +555,8 @@ export interface AiOpties extends BeleidOpties {
   deepseekModel?: string;
   /** Model op Meta Muse (standaard `STANDAARD_MODELLEN.meta`). */
   metaModel?: string;
+  /** Model op Scaleway (standaard `STANDAARD_MODELLEN.scaleway`). */
+  scalewayModel?: string;
   /** Laat DeepSeek wél nadenken. Standaard uit, zie de modulekop. */
   deepseekDenken?: boolean;
   /**
@@ -1008,7 +1022,7 @@ function leesEnv(naam: string): string | undefined {
 
 /**
  * De AI-sleutels uit de omgeving (`GEMINI_API_KEY`, `LOVABLE_API_KEY`, `DEEPSEEK_API_KEY`,
- * `ANTHROPIC_API_KEY`, `META_MODEL_API_KEY`), zowel in Deno als in Workers en Node.
+ * `ANTHROPIC_API_KEY`, `META_MODEL_API_KEY`, `HOLIE_SCW_SECRET_KEY`), zowel in Deno als in Workers en Node.
  * `callAi`, `transcribeerAudio` en `genereerBeeld` lezen ze sinds 0.16.0 zelf zo; deze
  * functie is er voor wie vooraf wil toetsen of er een sleutel is (zie `heeftAiSleutel`).
  */
@@ -1028,15 +1042,18 @@ const CHAT_PROVIDERS: readonly AiProvider[] = [
   "gemini",
   "lovable",
   "meta",
+  "scaleway",
 ];
 
 /**
- * Chatproviders voor tools en beeld-in: zonder meta. Function calling en beeld-in van Muse zijn
- * nog NIET nagemeten; pas aanpassen na een meting.
+ * Wat een chatprovider NIET doet, omdat het niet nagemeten is: function calling en beeld-in van
+ * Muse, beeld-in van Scaleway. Tools op Scaleway wel gemeten (22-12-2026). Pas aan na een meting.
  */
-const CHAT_ZONDER_META: readonly AiProvider[] = CHAT_PROVIDERS.filter((p) =>
-  p !== "meta"
-);
+const NIET_VOOR: Partial<Record<AiProvider, readonly AiType[]>> = {
+  meta: ["tools", "beeld-in"],
+  scaleway: ["beeld-in"],
+};
+const kanType = (p: AiProvider, type: AiType) => !NIET_VOOR[p]?.includes(type);
 
 /** De providers van de standaardketen van `callAi`. */
 export const TEKST_PROVIDERS: AiProvider[] = [
@@ -1045,6 +1062,7 @@ export const TEKST_PROVIDERS: AiProvider[] = [
   "lovable",
   "deepseek",
   "meta",
+  "scaleway",
 ];
 
 /**
@@ -1347,8 +1365,8 @@ export async function kiesAiVolgorde(
 ): Promise<{ volgorde: string[]; uitslag?: KeuzeUitslag }> {
   const standaardPakket: Record<string, readonly AiProvider[]> = {
     tekst: CHAT_PROVIDERS,
-    tools: CHAT_ZONDER_META,
-    "beeld-in": CHAT_ZONDER_META,
+    tools: CHAT_PROVIDERS.filter((p) => kanType(p, "tools")),
+    "beeld-in": CHAT_PROVIDERS.filter((p) => kanType(p, "beeld-in")),
     "audio-in": AUDIO_PROVIDERS,
     "beeld-uit": BEELD_PROVIDERS,
   };
@@ -1979,12 +1997,10 @@ async function callAiKern(
     type,
     { ...opties, volgorde: opties.volgorde },
     volgorde,
-    type === "tekst" ? CHAT_PROVIDERS : CHAT_ZONDER_META,
+    CHAT_PROVIDERS.filter((p) => kanType(p, type)),
   );
-  // Zonder project filtert kiesVoorAanroep niet op pakket: meta valt hier weg bij tools en beeld.
-  const beschikbaar = type === "tekst"
-    ? keuze.volgorde
-    : keuze.volgorde.filter((p) => p !== "meta");
+  // Zonder project filtert kiesVoorAanroep niet op pakket: wie het type niet kan, valt hier weg.
+  const beschikbaar = keuze.volgorde.filter((p) => kanType(p, type));
   const beleidVelden = keuze.uitslag
     ? { type, gegevens: keuze.uitslag.gegevens }
     : {};
@@ -2012,6 +2028,8 @@ async function callAiKern(
       ? opties.lovableModel ?? STANDAARD_MODELLEN.lovable
       : naam === "meta"
       ? opties.metaModel ?? STANDAARD_MODELLEN.meta
+      : naam === "scaleway"
+      ? opties.scalewayModel ?? STANDAARD_MODELLEN.scaleway
       : opties.deepseekModel ??
         (opties.beeld
           ? STANDAARD_MODELLEN.deepseekBeeld
@@ -2024,7 +2042,8 @@ async function callAiKern(
       // DeepSeek, gemini en Lovable aanvaarden OpenAI-vorm function calling;
       // voor gemini nagemeten 19-09-2026 (tool_call terug op HTTP 200).
       // Anthropic krijgt ze vertaald via `bouwAnthropicBody`.
-      (opties.toolsVoor ?? ["deepseek", "gemini", "anthropic", "lovable"])
+      (opties.toolsVoor ??
+        ["deepseek", "gemini", "anthropic", "lovable", "scaleway"])
         .includes(naam);
     const body: Record<string, unknown> = naam === "anthropic"
       ? bouwAnthropicBody({
@@ -3180,6 +3199,12 @@ export const TARIEVEN: Record<string, { input: number; output: number }> = {
   "google/gemini-2.5-flash": { input: 0.0000003, output: 0.0000025 },
   // DeepSeek, cache miss.
   "deepseek-flash": { input: 0.27 / 1_000_000, output: 1.10 / 1_000_000 },
+  // DeepSeek op Scaleway: 0,40 en 0,80 EUR per miljoen, afgelezen op scaleway.com/en/pricing
+  // op 22-12-2026. In euro, hier als dollar geteld: de teller zit dus iets te laag.
+  "deepseek-v4-flash-0731": {
+    input: 0.40 / 1_000_000,
+    output: 0.80 / 1_000_000,
+  },
   // Oude naam (stille alias van deepseek-flash), voor scripts die hem nog sturen.
   "deepseek-v4-flash": { input: 0.27 / 1_000_000, output: 1.10 / 1_000_000 },
   // Claude Haiku 5.5 tot 100.000 tokens per verzoek; daarboven vijf keer

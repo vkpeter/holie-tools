@@ -271,10 +271,10 @@ def test_standaardvolgorde_uit_beleid_met_lovable_en_onbekende_provider():
 BELEID_V18 = json.loads((HIER.parent / "ai-beleid.json").read_text(encoding="utf-8"))
 ALLE = {"ANTHROPIC_API_KEY": "sk-ant-test-12345678", "GEMINI_API_KEY": "gem-test-12345678",
         "LOVABLE_API_KEY": "lov-test-12345678", "DEEPSEEK_API_KEY": "sk-ds-test-12345678",
-        "META_MODEL_API_KEY": "meta-test-12345678"}
+        "META_MODEL_API_KEY": "meta-test-12345678", "HOLIE_SCW_SECRET_KEY": "scw-test-12345678"}
 
 
-def test_meta_is_laatste_tekstschakel():
+def test_meta_na_deepseek():
     oproepen = []
 
     def http(url, headers, body, timeout):
@@ -316,7 +316,23 @@ def test_meta_zonder_sleutel_valt_weg():
                          beleid=BELEID_V18, http=http)
     except holie_ai.AiOnbeschikbaar:
         pass
-    assert holie_ai.META_URL not in oproepen and len(oproepen) == 4
+    assert holie_ai.META_URL not in oproepen and len(oproepen) == 5
+
+
+def test_scaleway_is_laatste_voor_tekst_en_tools_niet_voor_beeld():
+    for type_ in ("tekst", "tools", "beeld-in"):
+        oproepen = []
+
+        def http(url, headers, body, timeout):
+            oproepen.append((url, headers.get("authorization"), json.loads(body)["model"]))
+            return (200, OK_DS) if url == holie_ai.SCALEWAY_URL else (503, "weg")
+        try:
+            uit = holie_ai.call_ai(MSG, project="x", label="t", gegevens="publiek", type=type_, env=ALLE,
+                                   beleid=BELEID_V18, http=http)
+            assert type_ != "beeld-in" and uit["provider"] == "scaleway" and uit["terugval"]
+            assert oproepen[-1] == (holie_ai.SCALEWAY_URL, "Bearer scw-test-12345678", "deepseek-v4-flash-0731")
+        except holie_ai.AiOnbeschikbaar:
+            assert type_ == "beeld-in" and holie_ai.SCALEWAY_URL not in [o[0] for o in oproepen]
 
 
 if __name__ == "__main__":

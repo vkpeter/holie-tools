@@ -83,6 +83,7 @@ Deno.test("heeftAiSleutel kijkt enkel naar de tekstketen", () => {
     "lovable",
     "deepseek",
     "meta",
+    "scaleway",
   ]);
 });
 
