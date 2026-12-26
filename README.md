@@ -812,6 +812,21 @@ Python.
 De teller opent een nieuwe regel zodra een regel de grens van de Worker (10.000
 aanroepen of USD 50) zou halen, zodat een grote batch de POST niet laat falen.
 
+## Nieuw in 0.52.0 (ai), Python py-1.6.0: Scaleway als volwaardige aanbieder
+
+- Scaleway (Parijs) kan nu ook `beeld-in` en `audio-in` (Whisper large v3,
+  multipart). Whisper volgt geen opdracht: met een eigen `opdracht` of `systeem`
+  valt hij weg, behalve als de aanroeper zelf `volgorde` meegeeft. Geen video.
+- DeepSeek op Scaleway denkt standaard niet mee (`reasoning_effort: "none"`;
+  "low" en "minimal" doen dat niet). Zet `deepseekDenken` om het wel te doen.
+- Meta Muse leest beelden (`beeld-in`), en staat bij `genereerBeeld` voor
+  Lovable. Gratis Gemini maakt geen beelden: het quotum is nul (gemeten
+  26-12-2026).
+- Beleid 25: Scaleway vooraan voor Tickbook, klantmail, telefoon, podcast-merge
+  en smoke-herstel; Lovable tot 31 jan 2027 vooraan voor publieke tekst.
+  Gezondheid blijft uitgesloten bij Scaleway tot er een schriftelijke
+  bevestiging is.
+
 ## Nieuw in 0.51.1 (ai), Python py-1.5.1: DeepSeek bij Scaleway als laatste terugval
 
 `callAi` en `holie_ai.call_ai` kennen `scaleway` (Generative APIs, Parijs,

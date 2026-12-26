@@ -38,7 +38,7 @@ from typing import Callable, Iterable
 
 BELEID_URL = "https://beleid.holie.be/ai-beleid.json"
 BELEID_PUBLIEKE_SLEUTEL = "Z9tJme2ghnbvQNMQzO5IUM6Ivo20uBqTCa9TWAzOW7o="
-PAKKET_VERSIE = "py-1.5.1"
+PAKKET_VERSIE = "py-1.6.0"
 VERS_S = 5 * 60
 MAX_S = 24 * 60 * 60
 
@@ -244,8 +244,9 @@ def _noodbeleid() -> dict:
         "gemini": {"naam": "Gemini", "capaciteiten": ["tekst", "tools", "beeld-in", "audio-in"]},
         "lovable": {"naam": "Lovable AI-gateway",
                     "capaciteiten": ["tekst", "tools", "beeld-in", "audio-in", "beeld-uit"]},
-        "meta": {"naam": "Meta (Muse Image)", "capaciteiten": ["beeld-uit"]},
-        "scaleway": {"naam": "DeepSeek bij Scaleway (Parijs)", "capaciteiten": ["tekst", "tools"]},
+        "meta": {"naam": "Meta (Muse Image)", "capaciteiten": ["beeld-in", "beeld-uit"]},
+        "scaleway": {"naam": "DeepSeek en Whisper bij Scaleway (Parijs)",
+                     "capaciteiten": ["tekst", "tools", "beeld-in", "audio-in", "live-spraak"]},
     }
     toel = [{**b, "provider": p, "gegevens": g, "status": "testfase"}
             for p in providers for g in ("publiek", "prive-peter")]
@@ -254,8 +255,8 @@ def _noodbeleid() -> dict:
     chat = ["anthropic", "deepseek", "gemini", "lovable"]
     return {"schema": 1, "volgnummer": 0, "uitgegeven": "2026-11-01T00:00:00Z",
             "providers": providers,
-            "basis": {"tekst": chat + ["scaleway"], "tools": chat + ["scaleway"], "beeld-in": chat,
-                      "audio-in": ["gemini", "lovable"], "beeld-uit": ["meta", "lovable"]},
+            "basis": {"tekst": chat + ["scaleway"], "tools": chat + ["scaleway"], "beeld-in": ["anthropic", "gemini", "meta", "lovable", "scaleway", "deepseek"],
+                      "audio-in": ["gemini", "lovable", "scaleway"], "beeld-uit": ["meta", "lovable"]},
             "voorrang": [], "toelatingen": toel, "contexten": {}, "projecten": {},
             "standaard_gegevens": "persoon"}
 

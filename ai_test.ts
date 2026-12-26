@@ -868,6 +868,8 @@ test("meldt AiOnbeschikbaar als de gateway blijft falen", async () => {
 });
 
 test("slaat een provider zonder sleutel over", async () => {
+  const oud = Deno.env.get("HOLIE_SCW_SECRET_KEY");
+  Deno.env.delete("HOLIE_SCW_SECRET_KEY");
   const f = metAntwoorden({ content: "ok" });
   try {
     await assertRejects(
@@ -884,6 +886,7 @@ test("slaat een provider zonder sleutel over", async () => {
     assertEquals(f.aanroepen.length, 0);
   } finally {
     f.herstel();
+    if (oud !== undefined) Deno.env.set("HOLIE_SCW_SECRET_KEY", oud);
   }
 });
 
@@ -1117,15 +1120,15 @@ test("beeld: met een Meta-sleutel gaat Meta eerst, in het images-formaat", async
   }
 });
 
-test("beeld: standaard staat Lovable voor Meta (7-11-2026)", async () => {
-  const f = metBeeld({ dataUrl: PNG_1X1 });
+test("beeld: standaard staat Meta voor Lovable (26-12-2026)", async () => {
+  const f = metBeeld({ metaB64: PNG_B64 });
   try {
     const r = await genereerBeeld({
       label: "t",
       prompt: "x",
       sleutels: sleutelsMetMeta,
     });
-    assertEquals(r.provider, "lovable");
+    assertEquals(r.provider, "meta");
     assertEquals(f.aanroepen.length, 1);
   } finally {
     f.herstel();
@@ -2008,5 +2011,39 @@ test("anthropicDenken: false gaat enkel naar Anthropic, nooit naar de andere pro
     }
   } finally {
     f.herstel();
+  }
+});
+
+// --- Whisper bij Scaleway (0.52.0) -------------------------------------------
+
+test("audio: Scaleway stuurt multipart naar Whisper en leest `text`", async () => {
+  const origineel = globalThis.fetch;
+  const calls: { url: string; form: FormData }[] = [];
+  globalThis.fetch = ((url: string, init: RequestInit) => {
+    calls.push({ url, form: init.body as FormData });
+    return Promise.resolve(
+      new Response(JSON.stringify({ text: " goeiemorgen " }), { status: 200 }),
+    );
+  }) as typeof fetch;
+  try {
+    const r = await transcribeerAudio({
+      label: "t",
+      base64: "AAAA",
+      formaat: "ogg",
+      taal: "nl",
+      sleutels: { scaleway: "t-s" },
+      volgorde: ["scaleway"],
+    });
+    assertEquals(r.provider, "scaleway");
+    assertEquals(r.tekst, "goeiemorgen");
+    assertEquals(
+      calls[0].url,
+      "https://api.scaleway.ai/v1/audio/transcriptions",
+    );
+    assertEquals(calls[0].form.get("model"), "whisper-large-v3");
+    assertEquals(calls[0].form.get("language"), "nl");
+    assertEquals((calls[0].form.get("file") as File).name, "opname.ogg");
+  } finally {
+    globalThis.fetch = origineel;
   }
 });

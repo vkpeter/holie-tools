@@ -565,18 +565,31 @@ Deno.test("publiekBeleid: geen interne velden, wie enkel bij uit, rest ongemoeid
   }
 });
 
-Deno.test("scaleway: laatste terugval, voor persoon enkel waar DeepSeek ook mag", () => {
+Deno.test("scaleway: vooraan voor Tickbook, laatste terugval elders, nooit voor Roundbook of gezondheid", () => {
   const kies = (
     project: string,
     type: "tekst" | "tools",
     gegevens: "persoon" | "publiek" | "gezondheid",
-  ) => kiesProviders(AI_BELEID, { type, project, gegevens, nu: NU }).volgorde;
-  assertEquals(
-    kies("billara-klantmail", "tekst", "persoon").at(-1),
-    "scaleway",
-  );
+  ) =>
+    kiesProviders(AI_BELEID, {
+      type,
+      project,
+      gegevens,
+      nu: new Date("2026-12-27T12:00:00Z"),
+    }).volgorde;
+  for (const p of ["billara", "billara-klantmail", "billara-telefoon"]) {
+    assertEquals(
+      kies(p, "tekst", "persoon").filter((x) => x !== "anthropic")[0],
+      "scaleway",
+      p,
+    );
+  }
+  for (const p of ["podcast-merge", "smoke-herstel"]) {
+    const v = kies(p, "tekst", "publiek");
+    assert(v.indexOf("scaleway") < v.indexOf("deepseek"), p);
+  }
+  assert(!kies("billara", "tekst", "persoon").includes("lovable"));
   assertEquals(kies("eendje", "tools", "publiek").at(-1), "scaleway");
-  assert(!kies("billara", "tekst", "persoon").includes("scaleway"));
   assert(!kies("roundbook", "tekst", "persoon").includes("scaleway"));
   assert(!kies("foodie", "tekst", "gezondheid").includes("scaleway"));
 });

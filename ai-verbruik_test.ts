@@ -644,7 +644,7 @@ Deno.test("cacheTokens: hits van DeepSeek, OpenAI-vorm en Gemini", () => {
 });
 
 test(
-  "scaleway: laatste schakel voor tekst en tools, niet voor beeld-in",
+  "scaleway: laatste schakel voor tekst, tools en beeld-in, zonder denkwerk",
   async (oproepen, zet) => {
     const ok = () =>
       new Response(
@@ -679,11 +679,15 @@ test(
       assertEquals(body.model, "deepseek-v4.1-flash-1214");
       assertEquals("tools" in body, "tools" in extra);
       assert(!("thinking" in body));
+      assertEquals(body.reasoning_effort, "none");
     }
     oproepen.length = 0;
-    await callAi(vraag, { label: "t", sleutels, pogingen: 1, beeld: true })
-      .catch(() => {});
-    assert(oproepen.length > 0);
-    assert(!oproepen.some((o) => o.url === SCW_CHAT));
+    const b = await callAi(vraag, {
+      label: "t",
+      sleutels,
+      pogingen: 1,
+      beeld: true,
+    });
+    assertEquals(b.provider, "scaleway");
   },
 );

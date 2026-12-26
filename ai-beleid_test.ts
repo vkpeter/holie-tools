@@ -116,7 +116,7 @@ test(
 );
 
 test("HOLIE_AI_PROJECT zet een project onder beleid", async (_urls, zet) => {
-  Deno.env.set("HOLIE_AI_PROJECT", "billara");
+  Deno.env.set("HOLIE_AI_PROJECT", "domus");
   stelAiBeleidIn({ momentopname: AI_BELEID });
   zet({ status: 500, body: {} }, chatOk("van gemini"));
   const pogingen: AiPoging[] = [];
@@ -127,11 +127,11 @@ test("HOLIE_AI_PROJECT zet een project onder beleid", async (_urls, zet) => {
       pogingen.push(p);
     },
   });
-  // Tickbook = persoon: Claude faalt, DeepSeek is uitgesloten, dus gemini.
+  // Claude faalt, dus gemini.
   assertEquals(r.provider, "gemini");
   assertEquals(r.terugval, true);
   assertEquals(pogingen[0].provider, "anthropic");
-  assertEquals(pogingen[0].gegevens, "persoon");
+  assertEquals(pogingen[0].gegevens, "prive-peter");
 });
 
 test(
@@ -170,7 +170,7 @@ test("geen kandidaat over: AiBeleidFout, ook een AiOnbeschikbaar, zonder call", 
 test(
   "tegoed op: Claude 10 minuten overgeslagen na een 400 over credit",
   async (urls, zet) => {
-    stelAiBeleidIn({ project: "eendje", momentopname: AI_BELEID });
+    stelAiBeleidIn({ project: "domus", momentopname: AI_BELEID });
     zet(
       {
         status: 400,
@@ -191,7 +191,7 @@ test(
 );
 
 test("een gewone 400 komt niet in de negatieve cache", async (urls, zet) => {
-  stelAiBeleidIn({ project: "eendje", momentopname: AI_BELEID });
+  stelAiBeleidIn({ project: "domus", momentopname: AI_BELEID });
   zet({ status: 400, body: { error: "bad request" } }, chatOk());
   await callAi(vraag, { label: "t", sleutels: alle });
   zet(claudeOk);
@@ -254,7 +254,8 @@ Deno.test("beleid v12: podcast-asr eerst gratis Gemini, Lovable erachter", () =>
   assertEquals(v.types, ["audio-in"]);
   assert(
     !(AI_BELEID.voorrang ?? []).some((x) =>
-      x.project === "podcast" && x.provider === "lovable"
+      x.project === "podcast" && x.provider === "lovable" &&
+      (!x.types || x.types.includes("audio-in"))
     ),
     "de Lovable-voorrang van v11 is weg",
   );
@@ -328,7 +329,7 @@ test(
 test(
   "beeld onder beleid: persoonsgegevens mogen niet naar Meta",
   async (urls, zet) => {
-    stelAiBeleidIn({ project: "billara", momentopname: AI_BELEID });
+    stelAiBeleidIn({ project: "phyllox", momentopname: AI_BELEID });
     zet({
       status: 200,
       body: {
@@ -348,25 +349,14 @@ test(
 );
 
 test(
-  "beeld onder beleid: publiek begint bij Lovable, Meta erachter",
+  "beeld onder beleid: publiek begint bij Meta, Lovable erachter",
   async (urls, zet) => {
     stelAiBeleidIn({ project: "eendje", momentopname: AI_BELEID });
-    zet({
-      status: 200,
-      body: {
-        choices: [{
-          message: {
-            images: [{
-              image_url: { url: "data:image/png;base64,iVBORw0KGgo=" },
-            }],
-          },
-        }],
-      },
-    });
+    zet({ status: 200, body: { data: [{ b64_json: "iVBORw0KGgo=" }] } });
     const r = await genereerBeeld({ label: "t", prompt: "x", sleutels: alle });
-    assertEquals(r.provider, "lovable");
+    assertEquals(r.provider, "meta");
     assertEquals(r.gegevens, "publiek");
-    assert(urls[0].includes("lovable"));
+    assert(urls[0].includes("meta"));
   },
 );
 
@@ -394,8 +384,8 @@ test("kiesAiVolgorde: Eendje met Mistral in de eigen lus", async (urls) => {
     pakket: ["anthropic", "deepseek", "gemini", "lovable", "mistral"],
     heeftSleutel: (p) => p === "mistral" ? true : undefined,
   });
-  // Voorrang zet Claude vooraan; Mistral (publiek, onderbouwd) blijft erin.
-  assertEquals(r.volgorde[0], "anthropic");
+  // De tijdelijke voorrang zet Lovable vooraan (tot 31 jan 2027); Mistral (publiek, onderbouwd) blijft erin.
+  assertEquals(r.volgorde[0], "lovable");
   assert(r.volgorde.includes("mistral"));
   assertEquals(urls.length, 0);
 });

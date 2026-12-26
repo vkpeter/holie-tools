@@ -20,23 +20,28 @@
     ],
     "audio-in": [
       "gemini",
-      "lovable"
+      "lovable",
+      "scaleway"
     ],
     "beeld-in": [
       "anthropic",
       "gemini",
+      "meta",
       "lovable",
+      "scaleway",
       "deepseek"
     ],
     "beeld-uit": [
-      "lovable",
-      "meta"
+      "meta",
+      "lovable"
     ],
     "embeddings": [
-      "nebius"
+      "nebius",
+      "scaleway"
     ],
     "live-spraak": [
       "anthropic",
+      "scaleway",
       "deepseek"
     ]
   },
@@ -105,6 +110,197 @@
       "datum": "2026-11-08",
       "reden": "Merge van de podcast-duidingen naar de vault op de VPS: Claude Opus, geen terugval (de job stopt liever dan met een goedkoper model te schrijven).",
       "bron": "Peter, 8 nov 2026: 'hij mag specifiek voor het merge deel opus gebruiken, omdat het belangrijk is dat die inzichten zeer goed zijn'"
+    },
+    {
+      "wie": "Peter",
+      "datum": "2026-12-26",
+      "project": "billara",
+      "provider": "scaleway",
+      "types": [
+        "tekst",
+        "tools",
+        "audio-in"
+      ],
+      "van": "2026-12-26",
+      "reden": "Privacy: DeepSeek bij Scaleway (Parijs) vóór DeepSeek zelf en vóór Gemini",
+      "bron": "Peter in de chat, 26 dec 2026"
+    },
+    {
+      "wie": "Peter",
+      "datum": "2026-12-26",
+      "project": "billara-klantmail",
+      "provider": "scaleway",
+      "types": [
+        "tekst"
+      ],
+      "van": "2026-12-26",
+      "reden": "Privacy: DeepSeek bij Scaleway (Parijs) vóór DeepSeek zelf en vóór Gemini",
+      "bron": "Peter in de chat, 26 dec 2026"
+    },
+    {
+      "wie": "Peter",
+      "datum": "2026-12-26",
+      "project": "billara-telefoon",
+      "provider": "scaleway",
+      "types": [
+        "tekst",
+        "tools",
+        "live-spraak"
+      ],
+      "van": "2026-12-26",
+      "reden": "Privacy: DeepSeek bij Scaleway (Parijs) vóór DeepSeek zelf en vóór Gemini",
+      "bron": "Peter in de chat, 26 dec 2026"
+    },
+    {
+      "wie": "Peter",
+      "datum": "2026-12-26",
+      "project": "podcast-merge",
+      "provider": "scaleway",
+      "types": [
+        "tekst"
+      ],
+      "van": "2026-12-26",
+      "reden": "Privacy: DeepSeek bij Scaleway (Parijs) vóór DeepSeek zelf en vóór Gemini",
+      "bron": "Peter in de chat, 26 dec 2026"
+    },
+    {
+      "wie": "Peter",
+      "datum": "2026-12-26",
+      "project": "smoke-herstel",
+      "provider": "scaleway",
+      "types": [
+        "tekst",
+        "tools"
+      ],
+      "van": "2026-12-26",
+      "reden": "Privacy: DeepSeek bij Scaleway (Parijs) vóór DeepSeek zelf en vóór Gemini",
+      "bron": "Peter in de chat, 26 dec 2026"
+    },
+    {
+      "wie": "Peter",
+      "datum": "2026-12-26",
+      "project": "eendje",
+      "provider": "lovable",
+      "types": [
+        "tekst",
+        "tools"
+      ],
+      "van": "2026-12-26",
+      "reden": "Lovable-credits opgebruiken vóór februari; daarna gratis Gemini, dan DeepSeek. Telt enkel waar Lovable de gegevens mag zien.",
+      "bron": "Peter in de chat, 26 dec 2026",
+      "tot": "2027-01-31"
+    },
+    {
+      "wie": "Peter",
+      "datum": "2026-12-26",
+      "project": "holie",
+      "provider": "lovable",
+      "types": [
+        "tekst",
+        "tools"
+      ],
+      "van": "2026-12-26",
+      "reden": "Lovable-credits opgebruiken vóór februari; daarna gratis Gemini, dan DeepSeek. Telt enkel waar Lovable de gegevens mag zien.",
+      "bron": "Peter in de chat, 26 dec 2026",
+      "tot": "2027-01-31"
+    },
+    {
+      "wie": "Peter",
+      "datum": "2026-12-26",
+      "project": "arrif",
+      "provider": "lovable",
+      "types": [
+        "tekst",
+        "tools"
+      ],
+      "van": "2026-12-26",
+      "reden": "Lovable-credits opgebruiken vóór februari; daarna gratis Gemini, dan DeepSeek. Telt enkel waar Lovable de gegevens mag zien.",
+      "bron": "Peter in de chat, 26 dec 2026",
+      "tot": "2027-01-31"
+    },
+    {
+      "wie": "Peter",
+      "datum": "2026-12-26",
+      "project": "ese",
+      "provider": "lovable",
+      "types": [
+        "tekst",
+        "tools"
+      ],
+      "van": "2026-12-26",
+      "reden": "Lovable-credits opgebruiken vóór februari; daarna gratis Gemini, dan DeepSeek. Telt enkel waar Lovable de gegevens mag zien.",
+      "bron": "Peter in de chat, 26 dec 2026",
+      "tot": "2027-01-31"
+    },
+    {
+      "wie": "Peter",
+      "datum": "2026-12-26",
+      "project": "shintaka",
+      "provider": "lovable",
+      "types": [
+        "tekst",
+        "tools"
+      ],
+      "van": "2026-12-26",
+      "reden": "Lovable-credits opgebruiken vóór februari; daarna gratis Gemini, dan DeepSeek. Telt enkel waar Lovable de gegevens mag zien.",
+      "bron": "Peter in de chat, 26 dec 2026",
+      "tot": "2027-01-31"
+    },
+    {
+      "wie": "Peter",
+      "datum": "2026-12-26",
+      "project": "sjabloon",
+      "provider": "lovable",
+      "types": [
+        "tekst",
+        "tools"
+      ],
+      "van": "2026-12-26",
+      "reden": "Lovable-credits opgebruiken vóór februari; daarna gratis Gemini, dan DeepSeek. Telt enkel waar Lovable de gegevens mag zien.",
+      "bron": "Peter in de chat, 26 dec 2026",
+      "tot": "2027-01-31"
+    },
+    {
+      "wie": "Peter",
+      "datum": "2026-12-26",
+      "project": "podcast",
+      "provider": "lovable",
+      "types": [
+        "tekst",
+        "tools"
+      ],
+      "van": "2026-12-26",
+      "reden": "Lovable-credits opgebruiken vóór februari; daarna gratis Gemini, dan DeepSeek. Telt enkel waar Lovable de gegevens mag zien.",
+      "bron": "Peter in de chat, 26 dec 2026",
+      "tot": "2027-01-31"
+    },
+    {
+      "wie": "Peter",
+      "datum": "2026-12-26",
+      "project": "holie-ci",
+      "provider": "lovable",
+      "types": [
+        "tekst",
+        "tools"
+      ],
+      "van": "2026-12-26",
+      "reden": "Lovable-credits opgebruiken vóór februari; daarna gratis Gemini, dan DeepSeek. Telt enkel waar Lovable de gegevens mag zien.",
+      "bron": "Peter in de chat, 26 dec 2026",
+      "tot": "2027-01-31"
+    },
+    {
+      "wie": "Peter",
+      "datum": "2026-12-26",
+      "project": "foodie",
+      "provider": "lovable",
+      "types": [
+        "tekst",
+        "tools"
+      ],
+      "van": "2026-12-26",
+      "reden": "Lovable-credits opgebruiken vóór februari; daarna gratis Gemini, dan DeepSeek. Telt enkel waar Lovable de gegevens mag zien.",
+      "bron": "Peter in de chat, 26 dec 2026",
+      "tot": "2027-01-31"
     }
   ],
   "contexten": {
@@ -155,7 +351,16 @@
     },
     "billara": {
       "gegevens": "persoon",
-      "omschrijving": "Tickbook: Telegram-bot, meetings, klantberichten, Roundbook"
+      "omschrijving": "Tickbook: Telegram-bot, meetings, klantberichten, Roundbook",
+      "verboden": [
+        {
+          "wie": "Peter",
+          "datum": "2026-12-26",
+          "provider": "lovable",
+          "bron": "Peter in de chat, 26 dec 2026",
+          "reden": "Tickbook zo privé mogelijk: Lovable bewaart prompts 90 dagen"
+        }
+      ]
     },
     "phyllox": {
       "gegevens": "persoon",
@@ -223,7 +428,17 @@
     },
     "smoke-herstel": {
       "gegevens": "publiek",
-      "omschrijving": "VPS-agent die een gefaalde Playwright-smoke herstelt of beoordeelt (jobs/smoke-herstel-agent.ts). Leest enkel testcode en publieke pagina's."
+      "omschrijving": "VPS-agent die een gefaalde Playwright-smoke herstelt of beoordeelt (jobs/smoke-herstel-agent.ts). Leest enkel testcode en publieke pagina's.",
+      "wittelijst": {
+        "providers": [
+          "scaleway",
+          "deepseek"
+        ],
+        "modus": "zacht",
+        "reden": "Peter: smoke-herstel eerst via Scaleway, dan pas DeepSeek rechtstreeks; andere aanbieders enkel als beide niet kunnen.",
+        "wie": "Peter",
+        "datum": "2026-12-26"
+      }
     }
   },
   "providers": {
@@ -232,6 +447,7 @@
       "aanroepbaar": true,
       "capaciteiten": [
         "tekst",
+        "beeld-in",
         "beeld-uit"
       ]
     },
@@ -340,23 +556,28 @@
       ]
     },
     "scaleway": {
-      "naam": "DeepSeek bij Scaleway (Parijs)",
+      "naam": "DeepSeek en Whisper bij Scaleway (Parijs)",
       "tier": "betalend per token op Peters Scaleway-account",
       "aanroepbaar": true,
       "dataprofiel": {
         "regio": "EU (Parijs)",
-        "dpa": "onbekend",
-        "training": "onbekend",
-        "bron": "niet nagemeten; prijs en modellen gemeten 22 dec 2026"
+        "dpa": "ja",
+        "training": "nee",
+        "bewaartermijn": "geen; enkel bij een fout of misbruik hoogstens 2 weken",
+        "bron": "DPA 1 jun 2024 (deel van het contract), AI-voorwaarden 7 apr 2026 art. 4.4, Generative APIs Privacy Policy; gelezen 26 dec 2026. Niet onder het HDS-certificaat."
       },
       "capaciteiten": [
         "tekst",
-        "tools"
+        "tools",
+        "beeld-in",
+        "audio-in",
+        "live-spraak",
+        "embeddings"
       ]
     }
   },
-  "uitgegeven": "2026-11-10T06:04:07Z",
-  "volgnummer": 18,
+  "uitgegeven": "2026-12-26T19:30:00Z",
+  "volgnummer": 25,
   "toelatingen": [
     {
       "wie": "Peter",
@@ -713,49 +934,21 @@
     {
       "provider": "scaleway",
       "gegevens": "persoon",
-      "status": "uitgesloten",
-      "reden": "niet beslist; enkel per project, waar DeepSeek zelf ook al mag",
+      "status": "onderbouwd",
+      "reden": "Verwerkersovereenkomst in het contract, verwerking in Parijs, geen training, standaard geen bewaring",
       "wie": "Peter",
-      "datum": "2026-12-22"
+      "datum": "2026-12-26",
+      "bron": "Peter in de chat, 26 dec 2026; DPA en AI-voorwaarden Scaleway gelezen"
     },
     {
       "provider": "scaleway",
       "gegevens": "gezondheid",
       "status": "uitgesloten",
-      "reden": "niet beslist",
+      "reden": "Wacht op schriftelijke bevestiging van Scaleway: DPA art. 2.2 verplicht aangepaste diensten voor gezondheidsdata en de Generative APIs staan niet in de HDS-perimeter",
       "wie": "Peter",
-      "datum": "2026-12-22"
-    },
-    {
-      "provider": "scaleway",
-      "gegevens": "persoon",
-      "status": "testfase",
-      "reden": "Peter, 22 dec 2026: DeepSeek bij Scaleway als laatste terugval. Enkel waar DeepSeek zelf al toegelaten is; de verwerking blijft in de EU.",
-      "wie": "Peter",
-      "datum": "2026-12-22",
-      "project": "shintaka"
-    },
-    {
-      "provider": "scaleway",
-      "gegevens": "persoon",
-      "status": "testfase",
-      "reden": "Peter, 22 dec 2026: DeepSeek bij Scaleway als laatste terugval. Enkel waar DeepSeek zelf al toegelaten is; de verwerking blijft in de EU.",
-      "wie": "Peter",
-      "datum": "2026-12-22",
-      "project": "billara-klantmail",
-      "geldig_tot": "2027-05-01",
-      "toestemming_vereist": false
-    },
-    {
-      "provider": "scaleway",
-      "gegevens": "persoon",
-      "status": "testfase",
-      "reden": "Peter, 22 dec 2026: DeepSeek bij Scaleway als laatste terugval. Enkel waar DeepSeek zelf al toegelaten is; de verwerking blijft in de EU.",
-      "wie": "Peter",
-      "datum": "2026-12-22",
-      "project": "billara-telefoon",
-      "geldig_tot": "2027-05-01",
-      "toestemming_vereist": false
+      "datum": "2026-12-26",
+      "bron": "Onderzoek 26 dec 2026",
+      "herzien": "na het antwoord van Scaleway"
     }
   ],
   "standaard_gegevens": "persoon"

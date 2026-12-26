@@ -59,7 +59,7 @@ SCALEWAY_URL = "https://api.scaleway.ai/v1/chat/completions"  # DeepSeek in Pari
 URLS = {"deepseek": DEEPSEEK_URL, "gemini": GEMINI_URL, "lovable": LOVABLE_URL, "meta": META_URL,
         "scaleway": SCALEWAY_URL}
 # Wat niet nagemeten is: Meta enkel tekst, Scaleway tekst en tools.
-ENKEL_TYPES = {"meta": {"tekst"}, "scaleway": {"tekst", "tools"}}
+ENKEL_TYPES = {"meta": {"tekst", "beeld-in"}, "scaleway": {"tekst", "tools", "beeld-in"}}
 
 HttpFn = Callable[[str, dict, bytes, float], "tuple[int, str]"]
 
@@ -166,7 +166,7 @@ def _bouw_anthropic(model: str, messages: list[dict], system: str | None, max_to
 
 
 def _bouw_openai(model: str, messages: list[dict], system: str | None, max_tokens: int,
-                 temperature: float | None, deepseek: bool):
+                 temperature: float | None, deepseek: bool, scaleway: bool = False):
     berichten = ([{"role": "system", "content": system}] if system else []) + list(messages)
     body: dict = {"model": model, "messages": berichten, "max_tokens": max_tokens}
     if temperature is not None:
@@ -174,6 +174,9 @@ def _bouw_openai(model: str, messages: list[dict], system: str | None, max_token
     if deepseek:
         # V4 denkt standaard na; die tokens tellen mee in max_tokens.
         body["thinking"] = {"type": "disabled"}
+    if scaleway:
+        # Zelfde model bij Scaleway: enkel "none" zet het denkwerk uit (gemeten 26-12-2026).
+        body["reasoning_effort"] = "none"
     return body
 
 
@@ -256,7 +259,7 @@ def call_ai(messages: list[dict], *, project: str, label: str, gegevens: str | N
         else:
             url = URLS[provider]
             body = _bouw_openai(model, messages, system_samen, max_tokens, temperature,
-                                provider == "deepseek")
+                                provider == "deepseek", provider == "scaleway")
             headers = {"content-type": "application/json", "authorization": f"Bearer {sleutel}"}
         headers["user-agent"] = f"holie-ai/{beleid_mod.PAKKET_VERSIE}"
         fout = ""

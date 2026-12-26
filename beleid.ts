@@ -601,10 +601,13 @@ export const NOODBELEID: AiBeleid = (() => {
       naam: "Lovable AI-gateway",
       capaciteiten: ["tekst", "tools", "beeld-in", "audio-in", "beeld-uit"],
     },
-    meta: { naam: "Meta (Muse)", capaciteiten: ["tekst", "beeld-uit"] },
+    meta: {
+      naam: "Meta (Muse)",
+      capaciteiten: ["tekst", "beeld-in", "beeld-uit"],
+    },
     scaleway: {
-      naam: "DeepSeek bij Scaleway (Parijs)",
-      capaciteiten: ["tekst", "tools"],
+      naam: "DeepSeek en Whisper bij Scaleway (Parijs)",
+      capaciteiten: ["tekst", "tools", "beeld-in", "audio-in", "live-spraak"],
     },
   };
   const toelatingen: Toelating[] = [];
@@ -629,8 +632,15 @@ export const NOODBELEID: AiBeleid = (() => {
     basis: {
       tekst: ["anthropic", "gemini", "lovable", "deepseek", "meta", "scaleway"],
       tools: ["anthropic", "deepseek", "gemini", "lovable", "scaleway"],
-      "beeld-in": ["anthropic", "deepseek", "gemini", "lovable"],
-      "audio-in": ["gemini", "lovable"],
+      "beeld-in": [
+        "anthropic",
+        "gemini",
+        "meta",
+        "lovable",
+        "scaleway",
+        "deepseek",
+      ],
+      "audio-in": ["gemini", "lovable", "scaleway"],
       "beeld-uit": ["meta", "lovable"],
     },
     voorrang: [],

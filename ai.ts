@@ -111,6 +111,8 @@ export const STANDAARD_MODELLEN = {
    * proefmails had V4 er 2 met Engels of kapotte JSON, V4.1 geen.
    */
   scaleway: "deepseek-v4.1-flash-1214",
+  /** Spraak bij Scaleway (Parijs), EUR 0,003 per minuut. */
+  scalewayAudio: "whisper-large-v3",
   deepseekBeeld: "deepseek-v4-flash-vision-exp",
   /**
    * Claude Haiku 5.5 op Anthropic's eigen Messages API, sinds 0.15.0 de
@@ -1047,12 +1049,11 @@ const CHAT_PROVIDERS: readonly AiProvider[] = [
 ];
 
 /**
- * Wat een chatprovider NIET doet, omdat het niet nagemeten is: function calling en beeld-in van
- * Muse, beeld-in van Scaleway. Tools op Scaleway wel gemeten (22-12-2026). Pas aan na een meting.
+ * Wat een chatprovider NIET doet, omdat het niet nagemeten is: function calling van Muse. Beeld-in
+ * van Muse en van Scaleway (V4.1 Flash) is gemeten op 26-12-2026. Pas aan na een meting.
  */
 const NIET_VOOR: Partial<Record<AiProvider, readonly AiType[]>> = {
-  meta: ["tools", "beeld-in"],
-  scaleway: ["beeld-in"],
+  meta: ["tools"],
 };
 const kanType = (p: AiProvider, type: AiType) => !NIET_VOOR[p]?.includes(type);
 
@@ -2072,6 +2073,11 @@ async function callAiKern(
         model,
         messages: metSysteemDelen(messages, opties),
         ...limieten(maxTokens, temperature),
+        // Zelfde afspraak als bij DeepSeek zelf: niet meedenken, tenzij gevraagd. Gemeten
+        // 26-12-2026: enkel "none" zet het uit ("low" en "minimal" denken gewoon door).
+        ...(naam === "scaleway" && !opties.deepseekDenken
+          ? { reasoning_effort: "none" }
+          : {}),
       };
     if (opties.responseFormat && naam !== "anthropic") {
       body.response_format = opties.responseFormat;
@@ -2276,7 +2282,31 @@ async function callAiKern(
  * betaal je zonder dat iemand het merkt. De logregel per poging (`bijSucces`)
  * is de plek waar dat zichtbaar wordt: die vermeldt de provider.
  */
-export const AUDIO_PROVIDERS: AiProvider[] = ["gemini", "lovable"];
+export const AUDIO_PROVIDERS: AiProvider[] = ["gemini", "lovable", "scaleway"];
+
+/** Whisper bij Scaleway (Parijs): multipart, geen chat-completions. */
+export const SCALEWAY_AUDIO_ENDPOINT =
+  "https://api.scaleway.ai/v1/audio/transcriptions";
+
+/**
+ * De multipart-body voor Whisper. Whisper volgt geen opdracht: `systeem`, `opdracht` en `domein`
+ * tellen hier niet mee, enkel de taal en een korte contexthint (`prompt`).
+ */
+export function bouwScalewayAudioForm(o: {
+  model: string;
+  base64: string;
+  formaat: string;
+  taal?: string;
+  domein?: string;
+}): FormData {
+  const form = new FormData();
+  form.set("model", o.model);
+  if (o.taal) form.set("language", o.taal.slice(0, 2).toLowerCase());
+  if (o.domein) form.set("prompt", o.domein);
+  const bytes = Uint8Array.from(atob(o.base64), (c) => c.charCodeAt(0));
+  form.set("file", new Blob([bytes]), `opname.${o.formaat}`);
+  return form;
+}
 
 export interface AudioOpties extends BeleidOpties {
   /** Naam in de logregels, bv. "transcribe-and-analyze". */
@@ -2449,8 +2479,15 @@ async function transcribeerAudioKern(
     opties.label,
     opties.type ?? "audio-in",
     opties,
-    AUDIO_PROVIDERS,
-    ["gemini", "lovable"],
+    video
+      ? AUDIO_PROVIDERS.filter((p) => p !== "scaleway")
+      : opties.volgorde
+      ? AUDIO_PROVIDERS
+      : AUDIO_PROVIDERS.filter((p) =>
+        // Een eigen opdracht (samenvatten, JSON) kan Whisper niet uitvoeren.
+        p !== "scaleway" || !(opties.opdracht || opties.systeem)
+      ),
+    ["gemini", "lovable", "scaleway"],
   );
   const volgorde = audioKeuze.volgorde;
   const audioBeleid = audioKeuze.uitslag
@@ -2473,7 +2510,9 @@ async function transcribeerAudioKern(
       ? [opties.model]
       : []).filter(Boolean);
   const modellenVoor = (provider: AiProvider): string[] =>
-    opgegeven.length > 0
+    provider === "scaleway"
+      ? [STANDAARD_MODELLEN.scalewayAudio]
+      : opgegeven.length > 0
       ? opgegeven
       : provider === "gemini"
       ? [...STANDAARD_MODELLEN.geminiAudio]
@@ -2529,7 +2568,20 @@ async function transcribeerAudioKern(
             );
           const systeemTekst = opties.systeem ??
             (opties.domein ? audioSysteem(opties.domein) : AUDIO_SYSTEEM);
-          const resp = natief
+          const resp = provider === "scaleway"
+            ? await fetch(SCALEWAY_AUDIO_ENDPOINT, {
+              method: "POST",
+              headers: { Authorization: `Bearer ${sleutel}` },
+              signal: combineerSignalen(opties.timeoutMs, opties.signal),
+              body: bouwScalewayAudioForm({
+                model,
+                base64: opties.base64,
+                formaat: opties.formaat,
+                taal: opties.taal,
+                domein: opties.domein,
+              }),
+            })
+            : natief
             ? await fetch(geminiNatiefAdres(model), {
               method: "POST",
               headers: {
@@ -2594,7 +2646,9 @@ async function transcribeerAudioKern(
           // Het native antwoord krijgt dezelfde vorm als het OpenAI-antwoord,
           // zodat de foutafhandeling en de verbruiksteller hieronder één pad houden.
           const data = natief ? leesGeminiNatief(ruw) : ruw;
-          const tekst = data?.choices?.[0]?.message?.content ?? "";
+          const tekst = provider === "scaleway"
+            ? String(data?.text ?? "").trim()
+            : data?.choices?.[0]?.message?.content ?? "";
           const duurMs = Date.now() - start;
 
           if (!resp.ok || !tekst) {
@@ -2690,11 +2744,11 @@ async function transcribeerAudioKern(
 }
 
 /**
- * Providers die beeld kunnen, in volgorde. DeepSeek is tekst-only. Sinds
- * 7-11-2026 staat Lovable eerst en Meta (Muse) erachter (Peter: volgorde Claude,
- * gratis, Lovable, rest); na `LOVABLE_ACTIEF_TOT` blijft enkel Meta over.
+ * Providers die beeld kunnen, in volgorde. Sinds 26-12-2026 Meta (Muse) eerst en Lovable erachter
+ * (Peter: gratis Gemini, dan Muse, dan Lovable). Gratis Gemini staat er niet in: elk beeldmodel gaf
+ * die dag 429 zonder dat er iets verbruikt was, het gratis beeldquotum is nul.
  */
-export const BEELD_PROVIDERS: AiProvider[] = ["lovable", "meta"];
+export const BEELD_PROVIDERS: AiProvider[] = ["meta", "lovable"];
 
 export interface BeeldOpties extends BeleidOpties {
   /** Naam in de logregels, bv. "telegram-webhook". */

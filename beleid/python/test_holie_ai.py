@@ -319,20 +319,17 @@ def test_meta_zonder_sleutel_valt_weg():
     assert holie_ai.META_URL not in oproepen and len(oproepen) == 5
 
 
-def test_scaleway_is_laatste_voor_tekst_en_tools_niet_voor_beeld():
+def test_scaleway_is_laatste_voor_tekst_tools_en_beeld():
     for type_ in ("tekst", "tools", "beeld-in"):
         oproepen = []
 
         def http(url, headers, body, timeout):
             oproepen.append((url, headers.get("authorization"), json.loads(body)["model"]))
             return (200, OK_DS) if url == holie_ai.SCALEWAY_URL else (503, "weg")
-        try:
-            uit = holie_ai.call_ai(MSG, project="x", label="t", gegevens="publiek", type=type_, env=ALLE,
-                                   beleid=BELEID_V18, http=http)
-            assert type_ != "beeld-in" and uit["provider"] == "scaleway" and uit["terugval"]
-            assert oproepen[-1] == (holie_ai.SCALEWAY_URL, "Bearer scw-test-12345678", "deepseek-v4.1-flash-1214")
-        except holie_ai.AiOnbeschikbaar:
-            assert type_ == "beeld-in" and holie_ai.SCALEWAY_URL not in [o[0] for o in oproepen]
+        uit = holie_ai.call_ai(MSG, project="x", label="t", gegevens="publiek", type=type_, env=ALLE,
+                               beleid=BELEID_V18, http=http)
+        assert uit["provider"] == "scaleway" and uit["terugval"]
+        assert oproepen[-1] == (holie_ai.SCALEWAY_URL, "Bearer scw-test-12345678", "deepseek-v4.1-flash-1214")
 
 
 if __name__ == "__main__":
